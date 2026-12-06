@@ -1,8 +1,17 @@
+from pathlib import Path
+import sys
+
+COMMON_DIR = Path(__file__).resolve().parents[2] / "common"
+if str(COMMON_DIR) not in sys.path:
+    sys.path.insert(0, str(COMMON_DIR))
+
 from dataclasses import dataclass
+
+from generic import Model
 
 
 @dataclass
-class Agency:
+class Agency(Model):
     id: str = ""
     name: str = ""
     english_name: str = ""
@@ -12,16 +21,4 @@ class Agency:
     fare_url: str = ""
     email: str = ""
 
-    def missing(self) -> dict:
-        """
-        Returns a dictionary containing all (key, value) pairs where a value is missing
-        """
-        return {k: v for k,v in self.__dict__.items() if v == "" or v is None}
-
-    def valid(self) -> bool: 
-        """
-        Decides if an Agency object is valid for parsing
-
-        Returns true only if there is are no missing attributes of the class
-        """
-        return len(self.missing()) == 0
+    
