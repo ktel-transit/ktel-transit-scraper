@@ -6,7 +6,7 @@ class Model:
         """
         Returns a dictionary containing all (key, value) pairs where a value is missing
         """
-        return {k: v for k,v in self.__dict__.items() if v == "" or v is None}
+        return {k: v for k,v in self.__dict__.items() if v is None}
 
     def valid(self) -> bool: 
         """
