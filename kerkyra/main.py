@@ -1,6 +1,8 @@
+from pprint import pprint
+
 from fetchers.fetch_agency import fetch_agency
-from fetchers.fetch_routes import fetch_route
+from fetchers.fetch_routes import fetch_routes
 
 
-print(fetch_agency())
-print(fetch_route())
+pprint(fetch_agency())
+pprint(fetch_routes())
