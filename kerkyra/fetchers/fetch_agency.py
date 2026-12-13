@@ -1,3 +1,10 @@
+from pathlib import Path
+import sys
+
+COMMON_DIR = Path(__file__).resolve().parents[2] / "common"
+if str(COMMON_DIR) not in sys.path:
+    sys.path.insert(0, str(COMMON_DIR))
+
 from models.agency import Agency
 
 
@@ -19,9 +26,6 @@ pre_known = {
 def fetch_agency() -> Agency:
     """
     Finds all the agency info we need.
-
-    Args:
-        None
     
     Returns:
         Agency: An agency object
