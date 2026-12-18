@@ -11,8 +11,6 @@ from models.route import Route
 from mhtml import get_text, extract_first_tag_text
 
 from bs4 import BeautifulSoup
-from pprint import pprint
-from lxml import html
 
 # This is a dictionary of things we already know and should not change
 # If any change happens to any of these (for example url), we must change
@@ -98,7 +96,6 @@ def _get_route_long_name_guess(info: str, sep: str) -> str | None:
         print("ERROR: Could not extract route name for given input: ", info)
         return None
 
-
 def _fetch_route(route_url: str) -> Route | None:
     """
     Finds info needed about a route in the given url
@@ -183,8 +180,7 @@ def _fetch_routes_fast(base_url: str) -> list[Route]:
             except Exception as e:
                 print("ERROR: Could not extract info for route with href = ", href, "exception: ", e)
                 continue
-    return routes
-            
+    return routes            
 
 def fetch_routes_fast() -> list[Route]:
     """
