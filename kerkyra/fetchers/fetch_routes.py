@@ -70,15 +70,12 @@ def _get_route_long_name(text: str) -> str | None:
         str: The full long name of the route or None in case it can't find it.
     """
     soup = BeautifulSoup(text, 'lxml')
-    results = soup.select('#ui-id-1')
-    print(results)
-    for link in soup.find_all('a', href=True):
-        href = link.get('href')
-        if href == "#ktel-tab-outbound":
-            return link.get('text')
+    # Take the first element with this href
+    link = soup.select_one('a[href="#ktel-tab-outbound"]')
+    if link is None:
+        return None
 
-    return None
-
+    return " - ".join(link.get_text(' ', strip=True).split(" ", 1))
 
 def _get_route_long_name_guess(info: str, sep: str) -> str | None:
     """
@@ -212,7 +209,7 @@ def fetch_routes() -> list[Route]:
     """
     route_links = _fetch_route_links(BASE_URLS)
     routes: list[Route] = []
-    for route_link in list(route_links)[:4]:
+    for route_link in list(route_links)[:]:
         r = _fetch_route(route_link)
         if r is None: 
             continue
