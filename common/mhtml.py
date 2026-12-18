@@ -9,6 +9,7 @@ def get_text(url: str)-> str:
     """
     response = requests.get(url)
     if response.status_code != 200:
+        print("ERROR: No text retrieved from url =", url)
         return None
     return response.text
 
@@ -21,4 +22,5 @@ def extract_first_tag_text(text: str, tag: str) -> str | None:
         title = "".join(elem.itertext()).strip()
         if title:
             return title
+    print("ERROR: Could not find tag =", tag)
     return None
