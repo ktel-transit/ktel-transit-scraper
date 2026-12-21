@@ -16,8 +16,8 @@ from bs4 import BeautifulSoup
 # If any change happens to any of these we must change it manually
 pre_known = {
     "agency_id": "KTEL-KER",
-    "type": "3",
-    "color": "1976D2",
+    "route_type": "3",
+    "route_color": "1976D2",
 }
 
 # Kerkyra has 2 "regions" south and north. Each one has its own routes listed in the following links
@@ -26,30 +26,6 @@ BASE_URLS = [
     "https://ktelkerkyras.gr/route/voreia-kerkyra/"   
 ]
 
-def _fetch_route_links(base_urls: list[str]) -> set[str]:
-    """
-    Finds all route links that we should check for route info
-
-    Args:
-        base_urls (list[str]): A list of base urls that contain all the route urls
-
-    Returns:
-        set: A set of urls to scrape.
-    """
-    route_links: set[str] = set()
-    for base_url in base_urls:
-        text = get_text(base_url)
-        if text is None:
-            continue
-
-        soup = BeautifulSoup(text, 'lxml')
-        # Constrain the results to the container including routes so as not to get irrelevant stuff in
-        results = soup.select('.bus-lines a[href]')
-        for link in results:
-            href = link.get('href')
-            if _href_is_route(href):
-                route_links.add(href)
-    return route_links
 
 def _get_route_long_name(text: str) -> str | None:
     """
@@ -91,47 +67,7 @@ def _get_route_long_name_guess(info: str, sep: str) -> str | None:
         print("ERROR: Could not extract route name for given input: ", info)
         return None
 
-def _fetch_route(route_url: str) -> Route | None:
-    """
-    Finds info needed about a route in the given url
 
-    Args:
-        route_url (str): The route url to search
-
-    Returns:
-        Route: A route object with the filled info or None if some were missing
-    """
-    r = Route(**pre_known)
-
-    text = get_text(route_url)
-    if text is None:
-        return None
-
-    title = extract_first_tag_text(text, "h1")
-    if title is None:
-        return None
-    
-    try:
-        sep = " - "
-        r.id, _ = title.split(sep, 1)
-        r.short_name = r.id
-
-        # Try to guess the long name only by looking at the id - destination text
-        r.long_name = _get_route_long_name_guess(title, sep)
-
-        # Fallback to slow path if guessing can't work
-        if r.long_name is None:
-            r.long_name = _get_route_long_name(text)
-
-    except Exception as e:
-        print("ERROR: Could not extract info for route = ", title, "exception: ", e)
-        return None
-
-    if r.valid():
-        return r
-    print("ERROR: Missing attirbutes for route =", r.missing())
-    return None
-    
 def _fetch_routes_fast(base_url: str) -> list[Route]:
     """
     Creates all routes given a base url, without visiting each page separately.
@@ -147,18 +83,18 @@ def _fetch_routes_fast(base_url: str) -> list[Route]:
     for name, href in fetch_routes_info(base_url):
         r = Route(**pre_known)
         try:
-            r.id, _ = name.split(maxsplit=1) # split in the first space
-            r.short_name = r.id
+            r.route_id, _ = name.split(maxsplit=1) # split in the first space
+            r.route_short_name = r.route_id
 
             # Try to guess the long name only by looking at the id - destination text
-            r.long_name = _get_route_long_name_guess(name, " ")
+            r.route_long_name = _get_route_long_name_guess(name, " ")
     
             # Fallback to slow path if guessing can't work
-            if r.long_name is None:
+            if r.route_long_name is None:
                 text = get_text(href)
                 if text is None:
                     continue
-                r.long_name = _get_route_long_name(text)
+                r.route_long_name = _get_route_long_name(text)
             routes.append(r)
 
 
@@ -198,22 +134,5 @@ def fetch_routes_fast() -> list[Route]:
 
     for base_url in BASE_URLS:
         routes.extend(_fetch_routes_fast(base_url))
-
-    return routes
-
-def fetch_routes() -> list[Route]:
-    """
-    Finds all routes and creates Route objects.
-
-    Returns:
-        list[Route]: A list of Route objects found in the base urls.
-    """
-    route_links = _fetch_route_links(BASE_URLS)
-    routes: list[Route] = []
-    for route_link in list(route_links)[:]:
-        r = _fetch_route(route_link)
-        if r is None: 
-            continue
-        routes.append(r)
 
     return routes
