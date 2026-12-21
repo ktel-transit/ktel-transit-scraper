@@ -13,8 +13,7 @@ from mhtml import get_text, extract_first_tag_text
 from bs4 import BeautifulSoup
 
 # This is a dictionary of things we already know and should not change
-# If any change happens to any of these (for example url), we must change
-# it manually
+# If any change happens to any of these we must change it manually
 pre_known = {
     "agency_id": "KTEL-KER",
     "type": "3",
@@ -26,10 +25,6 @@ BASE_URLS = [
     "https://ktelkerkyras.gr/route/notia-kerkyra/",
     "https://ktelkerkyras.gr/route/voreia-kerkyra/"   
 ]
-
-def _href_is_route(href: any) -> bool:
-    # TODO: Must check for school trips. Right now there are none but we should check anyway.
-    return href.find("https://ktelkerkyras.gr/route/a") >= 0 or href.find("https://ktelkerkyras.gr/route/b") >= 0 
 
 def _fetch_route_links(base_urls: list[str]) -> set[str]:
     """
@@ -136,7 +131,7 @@ def _fetch_route(route_url: str) -> Route | None:
         return r
     print("ERROR: Missing attirbutes for route =", r.missing())
     return None
-
+    
 def _fetch_routes_fast(base_url: str) -> list[Route]:
     """
     Creates all routes given a base url, without visiting each page separately.
@@ -148,6 +143,40 @@ def _fetch_routes_fast(base_url: str) -> list[Route]:
         list[Route]: A list of all routes found in the base url.
     """
     routes: list[Route] = []
+
+    for name, href in fetch_routes_info(base_url):
+        r = Route(**pre_known)
+        try:
+            r.id, _ = name.split(maxsplit=1) # split in the first space
+            r.short_name = r.id
+
+            # Try to guess the long name only by looking at the id - destination text
+            r.long_name = _get_route_long_name_guess(name, " ")
+    
+            # Fallback to slow path if guessing can't work
+            if r.long_name is None:
+                text = get_text(href)
+                if text is None:
+                    continue
+                r.long_name = _get_route_long_name(text)
+            routes.append(r)
+
+
+        except Exception as e:
+            print("ERROR: Could not extract name info for route with href = ", href, "exception: ", e)
+            continue
+    return routes            
+
+def fetch_routes_info(base_url: str) -> list[(str, str)]:
+    """
+    Finds all route names and hrefs for all the routes without visiting each route page individually
+
+    Args:
+        base_url (str): One of the base urls that contain routes (voreia, notia)
+
+    Returns:
+        list[(str, str)]: A list of (name, href) tuples, for each route 
+    """
     text = get_text(base_url)
     if text is None:
         return []
@@ -155,32 +184,8 @@ def _fetch_routes_fast(base_url: str) -> list[Route]:
     soup = BeautifulSoup(text, 'lxml')
     # Constrain the results to the container including routes so as not to get irrelevant stuff in
     results = soup.select('.bus-lines a[href]')
-    for link in results:
-        href = link['href']
-        if _href_is_route(href):
-            r = Route(**pre_known)
-            try:
-                info = link.get_text(" ", strip=True)
-                r.id, _ = info.split(maxsplit=1) # split in the first space
 
-                r.short_name = r.id
-
-                 # Try to guess the long name only by looking at the id - destination text
-                r.long_name = _get_route_long_name_guess(info, " ")
-        
-                # Fallback to slow path if guessing can't work
-                if r.long_name is None:
-                    text = get_text(href)
-                    if text is None:
-                        continue
-                    r.long_name = _get_route_long_name(text)
-                routes.append(r)
-
-
-            except Exception as e:
-                print("ERROR: Could not extract info for route with href = ", href, "exception: ", e)
-                continue
-    return routes            
+    return [(x.get_text(" ", strip=True), x['href']) for x in results]
 
 def fetch_routes_fast() -> list[Route]:
     """
