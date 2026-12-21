@@ -12,13 +12,12 @@ from generic import Model
 
 @dataclass
 class Agency(Model):
-    id: str = None
-    name: str = None
-    english_name: str = None
-    url: str = None
-    timezone: str = "Europe/Athens"
-    phone: str = None
-    fare_url: str = None
-    email: str = None
+    agency_id: str = None
+    agency_name: str = None
+    agency_url: str = None
+    agency_timezone: str = "Europe/Athens"
+    agency_phone: str = None
+    agency_fare_url: str = None
+    agency_email: str = None
 
     

@@ -12,14 +12,13 @@ from models.agency import Agency
 # If any change happens to any of these (for example url), we must change
 # it manually
 pre_known = {
-    "id": "KTEL-KER",
-    "url": "https://ktelkerkyras.gr/",
-    "name": "ΚΤΕΛ Κέρκυρας",
-    "english_name": "KTEL Corfu",
-    "email": "info@ktelkerkyras.gr",
-    "phone": "(+30)2661028900",
-    "fare_url": "https://ktelkerkyras.gr/itinerary/",
-    "timezone": "Europe/Athens"
+    "agency_id": "KTEL-KER",
+    "agency_url": "https://ktelkerkyras.gr/",
+    "agency_name": "ΚΤΕΛ Κέρκυρας",
+    "agency_email": "info@ktelkerkyras.gr",
+    "agency_phone": "(+30)2661028900",
+    "agency_fare_url": "https://ktelkerkyras.gr/itinerary/",
+    "agency_timezone": "Europe/Athens"
 }
 
 

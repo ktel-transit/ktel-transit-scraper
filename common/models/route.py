@@ -12,13 +12,13 @@ from generic import Model
 
 @dataclass
 class Route(Model):
-    id: str = None
+    route_id: str = None
     agency_id: str = None
-    short_name: str = None
-    long_name: str = None
-    type: str = "3" # bus type for gtfs
-    color: str = Colors.ROUTE_COLOR # default blueish color
-    sort_order: str = 0 # default to 0 if we can't specify an order
-    desc: str = "" # leave empty in case we can't find a description of the route
+    route_short_name: str = None
+    route_long_name: str = None
+    route_type: str = "3" # bus type for gtfs
+    route_color: str = Colors.ROUTE_COLOR # default blueish color
+    route_sort_order: str = 0 # default to 0 if we can't specify an order
+    route_desc: str = "" # leave empty in case we can't find a description of the route
 
 
