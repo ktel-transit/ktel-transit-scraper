@@ -46,8 +46,6 @@ def _fetch_trips_for_route(name: str, href: str) -> list[Trip]:
 
     trips: list[Trip] = []
 
-    service_ids = set()
-
      # The route id is the same for all trips, extract once
     route_id, _ = name.split(maxsplit=1)
     for direction, info in data.items():
@@ -58,10 +56,7 @@ def _fetch_trips_for_route(name: str, href: str) -> list[Trip]:
         for item in info["items"]:
             # each item['days'] contains a list of booleans saying which days it covers
             # we transform this to a binary string True, True, False ... -> 110 ...
-            bnr = int("".join("1" if d else "0" for d in item['days']), 2)
-            
-            # Add to the set so that we can translate it later on
-            service_ids.add(bnr)  
+            bnr = "".join("1" if d else "0" for d in item['days'])
 
             # Use the href as trip id
             trip_id = item['href'].rsplit('/', 2)[-2]
