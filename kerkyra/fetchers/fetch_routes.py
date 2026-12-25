@@ -10,6 +10,7 @@ if str(COMMON_DIR) not in sys.path:
 from models.route import Route
 from mhtml import get_text, extract_first_tag_text
 
+from pprint import pprint
 from bs4 import BeautifulSoup
 
 # This is a dictionary of things we already know and should not change
@@ -95,8 +96,8 @@ def _fetch_routes_fast(base_url: str) -> list[Route]:
                 if text is None:
                     continue
                 r.route_long_name = _get_route_long_name(text)
-            routes.append(r)
 
+            routes += r.value_if_valid()
 
         except Exception as e:
             print("ERROR: Could not extract name info for route with href = ", href, "exception: ", e)

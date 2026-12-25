@@ -73,7 +73,7 @@ def _fetch_trips_for_route(name: str, href: str) -> list[Trip]:
             t.trip_headsign = f"{info["origin"]} - {info["destination"]}"
             t.direction_id = direction_id
 
-            trips.append(t)
+            trips += t.value_if_valid()
 
     return trips
 
