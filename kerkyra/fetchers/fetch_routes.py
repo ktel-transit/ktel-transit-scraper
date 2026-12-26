@@ -104,7 +104,7 @@ def _fetch_routes_fast(base_url: str) -> list[Route]:
             continue
     return routes            
 
-def fetch_routes_info(base_url: str) -> list[(str, str)]:
+def fetch_routes_info(base_url: str) -> list[tuple[str, str]]:
     """
     Finds all route names and hrefs for all the routes without visiting each route page individually
 
@@ -112,7 +112,7 @@ def fetch_routes_info(base_url: str) -> list[(str, str)]:
         base_url (str): One of the base urls that contain routes (voreia, notia)
 
     Returns:
-        list[(str, str)]: A list of (name, href) tuples, for each route 
+        list[tuple[str, str]]: A list of (name, href) tuples, for each route 
     """
     text = get_text(base_url)
     if text is None:
