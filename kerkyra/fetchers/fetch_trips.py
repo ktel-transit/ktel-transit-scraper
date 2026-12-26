@@ -13,6 +13,7 @@ import json
 from models.trip import Trip
 from fetchers.fetch_routes import fetch_routes_info, BASE_URLS
 from mhtml import get_text
+from threaded import get_workers
 
 # This is a dictionary of things we already know and should not change
 # If any change happens to any of these, we must change it manually
@@ -83,7 +84,7 @@ def fetch_trips() -> list[Trip]:
     trips: list[Trip] = []
     futures = []
 
-    with ThreadPoolExecutor(max_workers=6) as executor:
+    with ThreadPoolExecutor(max_workers=get_workers()) as executor:
         for base_url in BASE_URLS:
             routes_info = fetch_routes_info(base_url)
 
